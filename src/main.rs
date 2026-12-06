@@ -1,12 +1,27 @@
+pub fn main() -> anyhow::Result<()> {
+    #[cfg(feature="ssr")]
+    tokio::runtime::Runtime::new()
+        .expect("failed to start Tokio runtime")
+        .block_on(serve())?;
+
+    Ok(())
+}
 
 #[cfg(feature = "ssr")]
-#[tokio::main]
-async fn main() {
+async fn serve() -> anyhow::Result<()> {
     use axum::Router;
+    use http::{HeaderValue, header};
     use leptos::logging::log;
     use leptos::prelude::*;
     use leptos_axum::{generate_route_list, LeptosRoutes};
     use gabsis_fantastische_website::app::*;
+    use tower_http::{services::ServeDir, set_header::SetResponseHeaderLayer};
+
+    dotenvy::dotenv().ok();
+
+    std::fs::create_dir_all("data/images")?;
+    let pool = sqlx::SqlitePool::connect("sqlite://data/collection.db?mode=rwc").await?;
+    sqlx::migrate!().run(&pool).await.unwrap();
 
     let conf = get_configuration(None).unwrap();
     let addr = conf.leptos_options.site_addr;
@@ -14,26 +29,27 @@ async fn main() {
     // Generate the list of routes in your Leptos App
     let routes = generate_route_list(App);
 
+    let images: Router<LeptosOptions> = Router::new()
+        .fallback_service(ServeDir::new("data/images"))
+        .layer(SetResponseHeaderLayer::overriding(
+            header::CACHE_CONTROL,
+            HeaderValue::from_static("public, max-age=604800")
+        ));
+
     let app = Router::new()
         .leptos_routes(&leptos_options, routes, {
             let leptos_options = leptos_options.clone();
             move || shell(leptos_options.clone())
         })
+        .nest("/static/images", images)
         .fallback(leptos_axum::file_and_error_handler(shell))
         .with_state(leptos_options);
 
-    // run our app with hyper
-    // `axum::Server` is a re-export of `hyper::Server`
     log!("listening on http://{}", &addr);
     let listener = tokio::net::TcpListener::bind(&addr).await.unwrap();
     axum::serve(listener, app.into_make_service())
         .await
         .unwrap();
-}
 
-#[cfg(not(feature = "ssr"))]
-pub fn main() {
-    // no client-side main function
-    // unless we want this to work with e.g., Trunk for pure client-side testing
-    // see lib.rs for hydration function instead
+    Ok(())
 }
