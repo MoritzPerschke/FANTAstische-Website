@@ -11,7 +11,6 @@ pub fn main() -> anyhow::Result<()> {
 async fn serve() -> anyhow::Result<()> {
     use axum::Router;
     use http::{HeaderValue, header};
-    use leptos::logging::log;
     use leptos::prelude::*;
     use leptos_axum::{generate_route_list, LeptosRoutes};
     use gabsis_fantastische_website::app::*;

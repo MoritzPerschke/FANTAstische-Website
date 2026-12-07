@@ -4,7 +4,7 @@ CREATE TABLE sessions (
 );
 
 CREATE TABLE cans (
-    _id SERIAL PRIMARY KEY,
+    _id INTEGER PRIMARY KEY,
     flavor TEXT, 
     shape  TEXT,
     logo TEXT,
