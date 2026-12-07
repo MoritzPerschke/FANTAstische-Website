@@ -17,6 +17,13 @@ async fn serve() -> anyhow::Result<()> {
     use gabsis_fantastische_website::app::*;
     use tower_http::{services::ServeDir, set_header::SetResponseHeaderLayer};
 
+    tracing_subscriber::fmt()
+        .with_env_filter(
+            tracing_subscriber::EnvFilter::try_from_default_env()
+                .unwrap_or_else(|_| tracing_subscriber::EnvFilter::new("info,gabsis_fantastische_website=debug")),
+        )
+        .init();
+
     dotenvy::dotenv().ok();
 
     std::fs::create_dir_all("data/images")?;
@@ -45,7 +52,7 @@ async fn serve() -> anyhow::Result<()> {
         .fallback(leptos_axum::file_and_error_handler(shell))
         .with_state(leptos_options);
 
-    log!("listening on http://{}", &addr);
+    tracing::info!("listening on http://{}", &addr);
     let listener = tokio::net::TcpListener::bind(&addr).await.unwrap();
     axum::serve(listener, app.into_make_service())
         .await
