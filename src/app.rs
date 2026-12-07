@@ -6,6 +6,7 @@ use leptos_router::{
 };
 
 use crate::pages::admin::*;
+use crate::components::csv_upload::CsvUpload;
 
 pub fn shell(options: LeptosOptions) -> impl IntoView {
     view! {
@@ -79,5 +80,6 @@ fn HomePage() -> impl IntoView {
                 <li>"Admin view um einträge hinzuzufügen (+bearbeiten, ned wichtig für MVP)"</li>
             </ul>
         </div>
+        <CsvUpload/>
     }
 }
