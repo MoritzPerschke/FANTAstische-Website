@@ -62,12 +62,12 @@ fn verify_password(password: &str) -> bool {
 
 #[cfg(feature = "ssr")]
 async fn create_session(pool: &SqlitePool) -> Result<String, ServerFnError> {
-    use crate::auth::hash_token;
+    use crate::auth::{hash_token, SESSION_LIFETIME_SECS};
 
     let token = hex::encode(rand::random::<[u8; 16]>());
     sqlx::query("INSERT INTO sessions (token_hash, expires_at) VALUES (?, datetime('now', ?))")
         .bind(hash_token(&token))
-        .bind(crate::auth::SESSION_LIFETIME_SECS)
+        .bind(format!("+{} seconds", SESSION_LIFETIME_SECS))
         .execute(pool)
         .await?;
     Ok(token)
