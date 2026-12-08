@@ -39,7 +39,7 @@ pub async fn upload_csv(data: MultipartData) -> Result<usize, ServerFnError> {
     NewEntry::insert_many(&pool, &entries).await.map_err(|e| {
         tracing::error!(error = %e, "csv import failed");
         ServerFnError::new("could not save entries")
-    });
+    })?;
 
     tracing::info!(count = entries.len(), "csv imported");
 
