@@ -11,7 +11,6 @@ pub fn main() -> anyhow::Result<()> {
 async fn serve() -> anyhow::Result<()> {
     use axum::Router;
     use http::{HeaderValue, header};
-    use leptos::logging::log;
     use leptos::prelude::*;
     use leptos_axum::{generate_route_list, LeptosRoutes};
     use gabsis_fantastische_website::app::*;
@@ -44,10 +43,18 @@ async fn serve() -> anyhow::Result<()> {
         ));
 
     let app = Router::new()
-        .leptos_routes(&leptos_options, routes, {
-            let leptos_options = leptos_options.clone();
-            move || shell(leptos_options.clone())
-        })
+        .leptos_routes_with_context(
+            &leptos_options,
+            routes,
+            {
+                let pool = pool.clone();
+                move || provide_context(pool.clone())
+            },
+            {
+                let leptos_options = leptos_options.clone();
+                move || shell(leptos_options.clone())
+            },
+        )
         .nest("/static/images", images)
         .fallback(leptos_axum::file_and_error_handler(shell))
         .with_state(leptos_options);

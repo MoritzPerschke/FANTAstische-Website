@@ -69,6 +69,8 @@ fn NotFound() -> impl IntoView {
 /// Renders the home page of your application.
 #[component]
 fn HomePage() -> impl IntoView {
+    use crate::components::{csv_upload::CsvUpload, admin_login::AdminLogin};
+    
     view! {
         <h1>"Website für Gabsi's Fanta-sammlung"</h1>
         <p>"Todo:"</p>
@@ -79,5 +81,7 @@ fn HomePage() -> impl IntoView {
                 <li>"Admin view um einträge hinzuzufügen (+bearbeiten, ned wichtig für MVP)"</li>
             </ul>
         </div>
+        <CsvUpload/>
+        <AdminLogin/>
     }
 }
