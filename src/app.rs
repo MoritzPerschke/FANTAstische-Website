@@ -6,7 +6,6 @@ use leptos_router::{
 };
 
 use crate::pages::admin::*;
-use crate::components::csv_upload::CsvUpload;
 
 pub fn shell(options: LeptosOptions) -> impl IntoView {
     view! {
@@ -70,6 +69,8 @@ fn NotFound() -> impl IntoView {
 /// Renders the home page of your application.
 #[component]
 fn HomePage() -> impl IntoView {
+    use crate::components::{csv_upload::CsvUpload, admin_login::AdminLogin};
+    
     view! {
         <h1>"Website für Gabsi's Fanta-sammlung"</h1>
         <p>"Todo:"</p>
@@ -81,5 +82,6 @@ fn HomePage() -> impl IntoView {
             </ul>
         </div>
         <CsvUpload/>
+        <AdminLogin/>
     }
 }

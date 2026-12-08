@@ -3,6 +3,8 @@ pub mod pages;
 pub mod api;
 pub mod database;
 pub mod components;
+    #[cfg(feature = "ssr")]
+pub mod auth;
 
 #[cfg(feature = "hydrate")]
 #[wasm_bindgen::prelude::wasm_bindgen]
