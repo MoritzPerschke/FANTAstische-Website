@@ -1,5 +1,8 @@
 pub mod authenticate;
+pub use authenticate::*;
+
+#[cfg(feature = "ssr")]
 pub mod authorize;
 
-pub use authenticate::*;
+#[cfg(feature = "ssr")]
 pub use authorize::*;

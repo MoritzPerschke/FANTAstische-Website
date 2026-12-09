@@ -1,10 +1,11 @@
 use leptos::prelude::*;
 
-use crate::api::auth::is_admin;
+use crate::api::auth::is_logged_in;
+
 
 #[component]
 pub fn AdminPage() -> impl IntoView {
-    let admin = Resource::new(|| (), async |_| is_admin().await.unwrap());
+    let admin = Resource::new(|| (), async |_| is_logged_in().await.unwrap());
     view! {
         <Suspense fallback=|| view! { <p>"Checking login..."</p> }>
         <Show 

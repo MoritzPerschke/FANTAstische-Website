@@ -3,6 +3,15 @@ use leptos::server_fn::ServerFnError;
 #[cfg(feature = "ssr")]
 use sqlx::SqlitePool;
 
+#[server]
+pub async fn is_logged_in() -> Result<bool, ServerFnError> {
+    use axum_extra::extract::CookieJar;
+
+    let jar: CookieJar = leptos_axum::extract().await?;
+    let pool = expect_context::<sqlx::SqlitePool>();
+    crate::api::auth::authorize::session_valid(&pool, &jar).await
+}
+
 #[server(prefix = "/api/login")]
 pub async fn login(password: String) -> Result<(), ServerFnError> {
     use std::time::{Duration, Instant};
@@ -25,8 +34,8 @@ async fn try_login(password: String) -> Result<(), ServerFnError> {
         .unwrap_or(false);
 
     if !ok {
-        tracing::warn!("failed admin login attempt");
-        return Err(ServerFnError::new("could not verify password"));
+        tracing::warn!("failed admin login attempt: verification failed");
+        return Err(ServerFnError::new("login failed"));
     }
 
     let pool = expect_context::<sqlx::SqlitePool>();
@@ -61,8 +70,31 @@ fn verify_password(password: &str) -> bool {
 }
 
 #[cfg(feature = "ssr")]
+pub async fn logout() -> Result<(), ServerFnError> {
+    use crate::api::auth::{hash_token, SESSION_COOKIE};
+    use axum_extra::extract::CookieJar;
+
+    let jar: CookieJar = leptos_axum::extract().await?;
+    if let Some(cookie) = jar.get(SESSION_COOKIE) {
+        let pool = expect_context::<SqlitePool>();
+        sqlx::query("DELETE FROM sessions WHERE token_hash = ?")
+            .bind(hash_token(cookie.value()))
+            .execute(&pool)
+            .await
+            .map_err(|e| {
+                tracing::error!(error = %e, "could not delete session from db");
+                ServerFnError::new("logout failed")
+            })?;
+    }
+    clear_session_cookie()?;
+    tracing::info!("admin logged out");
+
+    Ok(())
+}
+
+#[cfg(feature = "ssr")]
 async fn create_session(pool: &SqlitePool) -> Result<String, ServerFnError> {
-    use crate::auth::{hash_token, SESSION_LIFETIME_SECS};
+    use crate::api::auth::{hash_token, SESSION_LIFETIME_SECS};
 
     let token = hex::encode(rand::random::<[u8; 16]>());
     sqlx::query("INSERT INTO sessions (token_hash, expires_at) VALUES (?, datetime('now', ?))")
@@ -75,30 +107,27 @@ async fn create_session(pool: &SqlitePool) -> Result<String, ServerFnError> {
 
 #[cfg(feature = "ssr")]
 fn set_session_cookie(value: &str) -> Result<(), ServerFnError> {
-    use crate::auth::{SESSION_COOKIE, SESSION_LIFETIME_SECS};
-    use axum::http::{header, HeaderValue};
-
+    use crate::api::auth::{SESSION_COOKIE, SESSION_LIFETIME_SECS};
     let cookie = format!(
         "{SESSION_COOKIE}={value}; HttpOnly; Secure; SameSite=Strict; Path=/; Max-Age={SESSION_LIFETIME_SECS}",
     );
 
-    let resp = expect_context::<leptos_axum::ResponseOptions>();
-    resp.insert_header(header::SET_COOKIE, HeaderValue::from_str(&cookie)?);
+    set_cookie(&cookie)?;
 
     Ok(())
 }
 
 #[cfg(feature = "ssr")]
 fn clear_session_cookie() -> Result<(), ServerFnError> {
-    use crate::auth::SESSION_COOKIE;
+    use crate::api::auth::SESSION_COOKIE;
     // Max-Age=0 tells the browser to delete the cookie
-    write_cookie(&format!(
+    set_cookie(&format!(
         "{SESSION_COOKIE}=; HttpOnly; Secure; SameSite=Strict; Path=/; Max-Age=0"
     ))
 }
 
 #[cfg(feature = "ssr")]
-fn write_cookie(cookie: &str) -> Result<(), ServerFnError> {
+fn set_cookie(cookie: &str) -> Result<(), ServerFnError> {
     use axum::http::{header, HeaderValue};
     let resp = expect_context::<leptos_axum::ResponseOptions>();
     resp.insert_header(header::SET_COOKIE, HeaderValue::from_str(cookie)?);
