@@ -1,7 +1,7 @@
 use leptos::prelude::*;
 use leptos_meta::{provide_meta_context, MetaTags, Stylesheet, Title};
 use leptos_router::{
-    components::{Outlet, ProtectedParentRoute, Redirect, Route, Router, Routes, A},
+    components::{Redirect, Route, Router, Routes, A},
     path,
 };
 

@@ -17,7 +17,7 @@ pub struct DatabaseEntry {
 #[cfg(feature = "ssr")]
 impl DatabaseEntry {
     pub async fn get_all(pool: &sqlx::SqlitePool) -> Result<Vec<DatabaseEntry>, sqlx::Error> {
-        match sqlx::query_as::<_, DatabaseEntry>("SELECT * FROM cans")
+        match sqlx::query_as::<_, DatabaseEntry>("SELECT * FROM cans ORDER BY _id")
             .fetch_all(pool)
             .await {
             Ok(vec) => Ok(vec),

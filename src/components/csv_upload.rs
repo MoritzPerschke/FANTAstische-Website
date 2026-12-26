@@ -17,16 +17,14 @@ pub fn CsvUpload() -> impl IntoView {
     };
 
     view! {
-        <div style="border:1px solid red">
-            <h2>"CSV File upload component:"</h2>
-            <form on:submit=on_submit>
-                <input type="file" name="file" accept=".csv,text/csv" required/>
-                <button type="submit" disabled=move || upload.pending().get()>"Upload file"</button>
-            </form>
-                {move || upload.value().get().map(|result| match result {
-                    Ok(n) => view! {<p>{format!("Imported {n} entries")}</p>}.into_any(),
-                    Err(e) => view! {<p class="error">{e.to_string()}</p>}.into_any(),
-                })}
-        </div>
+        <h2>"CSV File upload component:"</h2>
+        <form on:submit=on_submit>
+            <input type="file" name="file" accept=".csv,text/csv" required/>
+            <button type="submit" disabled=move || upload.pending().get()>"Upload file"</button>
+        </form>
+            {move || upload.value().get().map(|result| match result {
+                Ok(n) => view! {<p>{format!("Imported {n} entries")}</p>}.into_any(),
+                Err(e) => view! {<p class="error">{e.to_string()}</p>}.into_any(),
+            })}
     }
 }

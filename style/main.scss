@@ -1,4 +1,9 @@
+@use 'colors' as *;
+@use 'grid';
+
 body {
 	font-family: sans-serif;
 	text-align: center;
+	background-color: $vanilla-cream;
+    color: $vanilla-cream-text;
 }
