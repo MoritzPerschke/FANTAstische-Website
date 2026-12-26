@@ -14,3 +14,6 @@ Cargo.lock
 *.pdb
 data/.env
 data/
+
+# secrets and stuff
+.env

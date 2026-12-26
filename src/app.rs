@@ -1,11 +1,11 @@
 use leptos::prelude::*;
 use leptos_meta::{provide_meta_context, MetaTags, Stylesheet, Title};
 use leptos_router::{
-    components::{Redirect, Route, Router, Routes, A},
-    StaticSegment,
+    components::{Outlet, ProtectedParentRoute, Redirect, Route, Router, Routes, A},
+    path,
 };
 
-use crate::pages::admin::*;
+use crate::api::auth::is_logged_in;
 
 pub fn shell(options: LeptosOptions) -> impl IntoView {
     view! {
@@ -27,6 +27,7 @@ pub fn shell(options: LeptosOptions) -> impl IntoView {
 
 #[component]
 pub fn App() -> impl IntoView {
+    use crate::pages::{admin::AdminPage, login::LoginPage};
     // Provides context that manages stylesheets, titles, meta tags, etc.
     provide_meta_context();
 
@@ -42,9 +43,10 @@ pub fn App() -> impl IntoView {
         <Router>
             <main>
                 <Routes fallback=|| view! { <NotFound/> }>
-                    <Route path=StaticSegment("/") view=|| view! { <Redirect path="/home/"/> }/>
-                    <Route path=StaticSegment("/home") view=HomePage/>
-                    <Route path=StaticSegment("/admin") view=AdminPage/>
+                    <Route path=path!("/") view=|| view! { <Redirect path="/home"/> }/>
+                    <Route path=path!("/home") view=HomePage/>
+                    <Route path=path!("/login") view=LoginPage/>
+                    <Route path=path!("/admin") view=AdminPage/>
                 </Routes>
             </main>
         </Router>
@@ -69,15 +71,30 @@ fn NotFound() -> impl IntoView {
 /// Renders the home page of your application.
 #[component]
 fn HomePage() -> impl IntoView {
+    use crate::components::{admin_login::{AdminLogin, AdminLogout}, csv_upload::CsvUpload};
+    let logged_in = Resource::new(|| (), |_| is_logged_in());
+
     view! {
         <h1>"Website für Gabsi's Fanta-sammlung"</h1>
         <p>"Todo:"</p>
         <div style="display:flex; justify-content: center; width: 70vw; margin:0 auto">
-            <ul style="list-style-position: inside;"> 
+            <ul style="list-style-position: inside;">
                 <li>"View die alle DB einträge in grid auflistet"</li>
                 <li>"View für einzelne Dosen, links<->rechts swipe zum browsen"</li>
                 <li>"Admin view um einträge hinzuzufügen (+bearbeiten, ned wichtig für MVP)"</li>
             </ul>
         </div>
+        <CsvUpload/>
+        <Suspense fallback=|| ()>
+            <p>
+                {move || logged_in.get().map(|r| match r {
+                    Ok(true) => "Logged in",
+                    Ok(false) => "Logged out",
+                    Err(_) => "Fuck"
+                    })}
+            </p>
+        </Suspense>
+        <AdminLogin/>
+        <AdminLogout/>
     }
 }
