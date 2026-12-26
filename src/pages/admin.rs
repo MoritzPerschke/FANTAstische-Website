@@ -1,7 +1,9 @@
 use leptos::prelude::*;
 
 use crate::{
-    api::{admin::entries::list_entries, auth::is_logged_in}, components::{admin_login::AdminLogout, csv_upload::CsvUpload, require_login::RequireLogin}, database::entry::DatabaseEntry,
+    api::admin::entries::list_entries,
+    components::{AdminLogout, CsvUpload, RequireLogin, RowEntry},
+    database::entry::DatabaseEntry,
 };
 
 #[component]
@@ -41,17 +43,7 @@ fn EntryTable(rows: Vec<DatabaseEntry>) -> impl IntoView {
                     </tr>
                 </thead>
                 <tbody>
-                    {rows.into_iter().map(|e| view! {
-                        <tr>
-                            <td>{e.flavor}</td>
-                            <td>{e.shape}</td>
-                            <td>{e.logo}</td>
-                            <td>{e.origin}</td>
-                            <td>{e.design}</td>
-                            <td class="center">{e.gem.map(|g| if g { "✓" } else { "✗" })}</td>
-                            <td class="num">{e.year}</td>
-                        </tr>
-                    }).collect_view()}
+                    {rows.into_iter().map(|entry| view! {<RowEntry entry/> }).collect_view()}
                 </tbody>
             </table>
         </div>

@@ -12,7 +12,7 @@
     border-collapse: collapse;
     font-size: 16px;
     white-space: nowrap;
-	color: inherit;
+    color: inherit;
 
     th,
     td {
@@ -36,4 +36,26 @@
     }
 
     td.center { text-align: center; }
+
+    // editable cells: look like plain text until clicked
+    input[type="text"],
+    input[type="number"] {
+        width: 100%;
+        border: none;
+        background: transparent;
+        color: inherit;
+        font: inherit;
+        padding: 0;
+    }
+
+    td.num input { text-align: right; }
+
+    input:focus {
+        outline: 2px solid $sage-green;
+        background: $vanilla-cream;
+    }
+
+    // save feedback
+    tr.saving { opacity: 0.6; }
+    tr.error td { background: #f4c7c3; }
 }
