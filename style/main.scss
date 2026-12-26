@@ -1,9 +1,20 @@
 @use 'colors' as *;
 @use 'grid';
+@use 'can_grid';
 
 body {
 	font-family: sans-serif;
 	text-align: center;
 	background-color: $vanilla-cream;
     color: $vanilla-cream-text;
+}
+
+.login {
+	background-color: inherit;
+	color:inherit
+}
+
+.logout {
+	background-color: inherit;
+	color:inherit
 }

@@ -6,6 +6,7 @@ use leptos_router::{
 };
 
 use crate::api::auth::is_logged_in;
+use crate::pages::home::CollectionPage;
 
 pub fn shell(options: LeptosOptions) -> impl IntoView {
     view! {
@@ -62,6 +63,7 @@ fn NotFound() -> impl IntoView {
 
     view! {
         <Title text="Page not found"/>
+        <img src="/img/crushed_can.webp" alt="Fanta 404"/>
         <h1>"404"</h1>
         <p>"Nicht so FANTAstisch - Seite nicht gefunden"</p>
         <A href="/">"Back to the home page"</A>
@@ -71,20 +73,19 @@ fn NotFound() -> impl IntoView {
 /// Renders the home page of your application.
 #[component]
 fn HomePage() -> impl IntoView {
-    use crate::components::{admin_login::{AdminLogin, AdminLogout}, csv_upload::CsvUpload};
+    use crate::components::admin_login::{AdminLogin, AdminLogout};
     let logged_in = Resource::new(|| (), |_| is_logged_in());
 
     view! {
         <h1>"Website für Gabsi's Fanta-sammlung"</h1>
+        <CollectionPage/>
         <p>"Todo:"</p>
         <div style="display:flex; justify-content: center; width: 70vw; margin:0 auto">
             <ul style="list-style-position: inside;">
                 <li>"View die alle DB einträge in grid auflistet"</li>
                 <li>"View für einzelne Dosen, links<->rechts swipe zum browsen"</li>
-                <li>"Admin view um einträge hinzuzufügen (+bearbeiten, ned wichtig für MVP)"</li>
             </ul>
         </div>
-        <CsvUpload/>
         <Suspense fallback=|| ()>
             <p>
                 {move || logged_in.get().map(|r| match r {
@@ -94,7 +95,9 @@ fn HomePage() -> impl IntoView {
                     })}
             </p>
         </Suspense>
-        <AdminLogin/>
-        <AdminLogout/>
+        <div style="display: flex; flex-direction: horizontal; justify-content: center;">
+            <AdminLogin/>
+            <AdminLogout/>
+        </div>
     }
 }

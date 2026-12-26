@@ -12,6 +12,7 @@ pub struct DatabaseEntry {
     pub design: Option<String>,
     pub gem: Option<bool>,
     pub year: Option<i16>,
+    pub image_path: Option<String>,
 }
 
 #[cfg(feature = "ssr")]
@@ -38,7 +39,8 @@ impl DatabaseEntry {
                 origin = ?,
                 design = ?,
                 gem = ?,
-                year = ?
+                year = ?,
+                image_path = ?
             WHERE _id = ?",
         )
         .bind(&self.flavor)
@@ -49,6 +51,7 @@ impl DatabaseEntry {
         .bind(self.gem)
         .bind(self.year)
         .bind(self.id)
+        .bind(&self.image_path)
         .execute(pool)
         .await?;
         Ok(result.rows_affected() == 1)

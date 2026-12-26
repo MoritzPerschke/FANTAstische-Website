@@ -9,8 +9,8 @@ pub fn AdminLogin() -> impl IntoView {
 
     view! {
         <ActionForm action=login>
-            <input type="password" name="password" required/>
-            <button type="submit" disabled=move || login.pending().get()>
+            <input type="password" name="password" class="login" required/>
+            <button type="submit" class="login" disabled=move || login.pending().get()>
                 {move || if login.pending().get() { "Checking..." } else { "Log in" }}
             </button>
         </ActionForm>
@@ -26,7 +26,7 @@ pub fn AdminLogout() -> impl IntoView {
     let logout = ServerAction::<Logout>::new();
     view! {
         <ActionForm action=logout>
-            <button type="submit">"Log out"</button>
+            <button type="submit" class="logout">"Log out"</button>
         </ActionForm>
     }
 }
