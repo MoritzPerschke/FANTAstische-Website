@@ -12,7 +12,7 @@ pub async fn is_logged_in() -> Result<bool, ServerFnError> {
     crate::api::auth::authorize::session_valid(&pool, &jar).await
 }
 
-#[server(prefix = "/api/login")]
+#[server]
 pub async fn login(password: String) -> Result<(), ServerFnError> {
     use std::time::{Duration, Instant};
     const LOGIN_TIME: Duration = Duration::from_secs(2);
@@ -46,6 +46,7 @@ async fn try_login(password: String) -> Result<(), ServerFnError> {
 
     // token valid for 12h
     set_session_cookie(&token)?;
+    leptos_axum::redirect("/admin");
     tracing::info!("admin logged in");
 
     Ok(())
@@ -69,7 +70,7 @@ fn verify_password(password: &str) -> bool {
         .is_ok()
 }
 
-#[cfg(feature = "ssr")]
+#[server]
 pub async fn logout() -> Result<(), ServerFnError> {
     use crate::api::auth::{hash_token, SESSION_COOKIE};
     use axum_extra::extract::CookieJar;
@@ -87,6 +88,7 @@ pub async fn logout() -> Result<(), ServerFnError> {
             })?;
     }
     clear_session_cookie()?;
+    leptos_axum::redirect("/");
     tracing::info!("admin logged out");
 
     Ok(())

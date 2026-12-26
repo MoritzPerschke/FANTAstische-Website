@@ -31,8 +31,6 @@ pub fn App() -> impl IntoView {
     // Provides context that manages stylesheets, titles, meta tags, etc.
     provide_meta_context();
 
-    let logged_in = Resource::new(|| (), |_| is_logged_in());
-
     view! {
         // injects a stylesheet into the document <head>
         // id=leptos means cargo-leptos will hot-reload this stylesheet
@@ -45,17 +43,10 @@ pub fn App() -> impl IntoView {
         <Router>
             <main>
                 <Routes fallback=|| view! { <NotFound/> }>
-                    <Route path=path!("/") view=|| view! { <Redirect path="/home/"/> }/>
+                    <Route path=path!("/") view=|| view! { <Redirect path="/home"/> }/>
                     <Route path=path!("/home") view=HomePage/>
                     <Route path=path!("/login") view=LoginPage/>
-                    <ProtectedParentRoute
-                        path=path!("/admin")
-                        condition=move || logged_in.get().map(|r| r.unwrap_or(false))
-                        redirect_path=|| "login"
-                        view=Outlet
-                    >
-                    <Route path=path!("") view=AdminPage/>
-                    </ProtectedParentRoute>
+                    <Route path=path!("/admin") view=AdminPage/>
                 </Routes>
             </main>
         </Router>
@@ -80,7 +71,8 @@ fn NotFound() -> impl IntoView {
 /// Renders the home page of your application.
 #[component]
 fn HomePage() -> impl IntoView {
-    use crate::components::{admin_login::AdminLogin, csv_upload::CsvUpload};
+    use crate::components::{admin_login::{AdminLogin, AdminLogout}, csv_upload::CsvUpload};
+    let logged_in = Resource::new(|| (), |_| is_logged_in());
 
     view! {
         <h1>"Website für Gabsi's Fanta-sammlung"</h1>
@@ -93,6 +85,16 @@ fn HomePage() -> impl IntoView {
             </ul>
         </div>
         <CsvUpload/>
+        <Suspense fallback=|| ()>
+            <p>
+                {move || logged_in.get().map(|r| match r {
+                    Ok(true) => "Logged in",
+                    Ok(false) => "Logged out",
+                    Err(_) => "Fuck"
+                    })}
+            </p>
+        </Suspense>
         <AdminLogin/>
+        <AdminLogout/>
     }
 }

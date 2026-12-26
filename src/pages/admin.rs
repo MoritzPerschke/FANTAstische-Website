@@ -1,20 +1,23 @@
 use leptos::prelude::*;
 
-use crate::api::auth::is_logged_in;
-
+use crate::{
+    api::auth::is_logged_in,
+    components::{admin_login::AdminLogout, require_login::RequireLogin},
+};
 
 #[component]
 pub fn AdminPage() -> impl IntoView {
     let admin = Resource::new(|| (), async |_| is_logged_in().await.unwrap());
     view! {
-        <Suspense fallback=|| view! { <p>"Checking login..."</p> }>
-        <Show 
+        <RequireLogin>
+        <Show
             when=move || admin.get().unwrap_or(false)
             fallback=|| view! { <p>"Login form goes here"</p> }
         >
             <AdminPanel/>
+            <AdminLogout/>
         </Show>
-        </Suspense>
+        </RequireLogin>
     }
 }
 
