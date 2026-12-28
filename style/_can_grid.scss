@@ -1,0 +1,52 @@
+@use 'colors' as *;
+
+.can-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+    gap: 12px;
+    padding: 12px;
+}
+
+.can-card {
+    margin: 0;
+    background: $vanilla-cream;
+    border: 1px solid $vanilla-cream-dark;
+    border-radius: 8px;
+    overflow: hidden;
+
+    img {
+        display: block;
+        width: 100%;
+        aspect-ratio: 3 / 4;   // all cards the same shape
+        object-fit: cover;     // fill it without distorting
+        background: $vanilla-cream-dark;
+    }
+
+    figcaption {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+        padding: 6px 8px;
+        font-size: 14px;
+
+        strong,
+        span {
+            overflow: hidden;
+            text-overflow: ellipsis;   // long names end in "…" instead of wrapping
+            white-space: nowrap;
+        }
+
+        span {
+            font-size: 12px;
+            opacity: 0.75;
+        }
+    }
+}
+
+// a bit larger cards and gaps on wider screens
+@media (min-width: 700px) {
+    .can-grid {
+        grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+        gap: 16px;
+    }
+}

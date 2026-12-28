@@ -1,0 +1,61 @@
+@use 'colors' as *;
+
+.grid-wrapper {
+    max-height: 70vh;
+    overflow: auto;
+    border: 1px solid $vanilla-cream-dark;
+	display: flex;
+	justify-content: center;
+}
+
+.grid {
+    border-collapse: collapse;
+    font-size: 16px;
+    white-space: nowrap;
+    color: inherit;
+
+    th,
+    td {
+        border: 1px solid $vanilla-cream-dark;
+        padding: 4px 8px;
+        text-align: left;
+    }
+
+    thead th {
+        position: sticky;
+        top: 0;
+        background: $vanilla-cream;
+    }
+
+    tbody tr:nth-child(even) { background: $yellow-green; }
+    tbody tr:hover { background: $sage-green; }
+
+    td.num {
+        text-align: right;
+        font-variant-numeric: tabular-nums;
+    }
+
+    td.center { text-align: center; }
+
+    // editable cells: look like plain text until clicked
+    input[type="text"],
+    input[type="number"] {
+        width: 100%;
+        border: none;
+        background: transparent;
+        color: inherit;
+        font: inherit;
+        padding: 0;
+    }
+
+    td.num input { text-align: right; }
+
+    input:focus {
+        outline: 2px solid $sage-green;
+        background: $vanilla-cream;
+    }
+
+    // save feedback
+    tr.saving { opacity: 0.6; }
+    tr.error td { background: #f4c7c3; }
+}
